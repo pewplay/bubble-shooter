@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bubble Shooter</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #0f2a44; --accent: #6fe0ff; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Bubble Shooter game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Aim by moving or dragging, and release or press Space to shoot. Make groups of three or more bubbles of the same colour to pop them. Bubbles left hanging fall for extra points. Tap the small bubble to swap it with the current one. Do not let the bubbles reach the dashed line.", "controls": [{"input": "Drag / Mouse", "action": "Aim the launcher"}, {"input": "Release / Space", "action": "Shoot"}, {"input": "← / →", "action": "Aim with the keyboard"}, {"input": "S / tap next", "action": "Swap with the next bubble"}], "tips": ["Aim for bubbles that hold up big clusters: dropping them scores the most.", "Use the walls to reach gaps behind the front row.", "Swap bubbles when the current colour has nowhere useful to go.", "Watch the dots at the bottom: when they run out, the ceiling moves down."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

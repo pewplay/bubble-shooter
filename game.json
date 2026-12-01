@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Bubble Shooter",
+  "description": "Aim, bounce and pop groups of three or more bubbles, then drop whole clusters for big points. Free Bubble Shooter in your browser.",
+  "about": "Bubble Shooter is the classic aim-and-pop puzzle, set in a calm underwater world. Coloured bubbles hang from the top of the screen, and at the bottom a launcher holds the next bubble to shoot. Fire it so that it lands next to bubbles of the same colour: three or more touching bubbles of one colour pop together.\n\nThe real points come from cutting clusters loose. Any bubble that is no longer connected to the top, directly or through other bubbles, falls away and scores a bonus, so popping a small group at the right spot can bring down half of the board. Bank shots off the side walls let you reach bubbles hidden behind others, and a dotted guide shows the path of your shot.\n\nIn Levels mode, clear the board to move on to a bigger, more colourful one, while the ceiling creeps down every few shots. In Endless mode a new row of bubbles appears regularly and you play until they reach the bottom. You can swap the current bubble with the next one at any time.",
+  "howToPlay": "Aim by moving or dragging, and release or press Space to shoot. Make groups of three or more bubbles of the same colour to pop them. Bubbles left hanging fall for extra points. Tap the small bubble to swap it with the current one. Do not let the bubbles reach the dashed line.",
+  "controls": [
+    {
+      "input": "Drag / Mouse",
+      "action": "Aim the launcher"
+    },
+    {
+      "input": "Release / Space",
+      "action": "Shoot"
+    },
+    {
+      "input": "← / →",
+      "action": "Aim with the keyboard"
+    },
+    {
+      "input": "S / tap next",
+      "action": "Swap with the next bubble"
+    }
+  ],
+  "tips": [
+    "Aim for bubbles that hold up big clusters: dropping them scores the most.",
+    "Use the walls to reach gaps behind the front row.",
+    "Swap bubbles when the current colour has nowhere useful to go.",
+    "Watch the dots at the bottom: when they run out, the ceiling moves down."
+  ],
+  "faq": [
+    {
+      "question": "Is Bubble Shooter free to play?",
+      "answer": "Yes. Bubble Shooter is free and runs in your browser with no download or account."
+    },
+    {
+      "question": "How do I score more points?",
+      "answer": "Popping bubbles gives 10 points each, but every bubble that falls because it is no longer attached gives 20 or more. Consecutive pops build a combo."
+    },
+    {
+      "question": "Can I play on a phone?",
+      "answer": "Yes. Drag your finger to aim and lift it to shoot. Portrait orientation gives the biggest board."
+    }
+  ],
+  "category": "Puzzle",
+  "tags": [
+    "bubble shooter",
+    "bubbles",
+    "puzzle",
+    "aim",
+    "casual"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
