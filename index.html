@@ -1,36 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>Bubble Shooter</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #0f2a44; --accent: #6fe0ff; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Bubble Shooter game area"></canvas>
+  <!-- Original PewPlay bubble mark. Every bubble colour also carries its
+       own symbol in game (ring, triangle, diamond, square, cross,
+       crescent), so colour is never the only clue. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bubbles" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#0c3557"/>
+        <circle cx="34" cy="34" r="17" fill="#ff4d6d"/>
+        <circle cx="34" cy="34" r="7" fill="none" stroke="#fff" stroke-width="4"/>
+        <circle cx="66" cy="34" r="17" fill="#3aa8ff"/>
+        <path d="M66 25l8 14H58z" fill="#fff"/>
+        <circle cx="50" cy="58" r="17" fill="#3ddc84"/>
+        <path d="M50 49l8 9-8 9-8-9z" fill="#fff"/>
+        <circle cx="50" cy="86" r="9" fill="#ffb830"/>
+        <ellipse cx="28" cy="27" rx="5" ry="3" fill="rgba(255,255,255,.85)" transform="rotate(-35 28 27)"/>
+        <ellipse cx="60" cy="27" rx="5" ry="3" fill="rgba(255,255,255,.85)" transform="rotate(-35 60 27)"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Underwater bubble board. Move or drag to aim the launcher, release or press Space to shoot; groups of three or more matching bubbles pop, and bubbles left hanging fall."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="corner" class="hidden">
+      <button id="btn-swap" class="pillbtn" type="button" aria-label="Swap current and next bubble (S)"><span class="swap-word">Swap </span>⇄</button>
+      <button id="btn-symbols" class="pillbtn" type="button" aria-label="Toggle bubble symbols (L)" aria-pressed="true">▲◆</button>
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-bubbles"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Bubble Shooter</h1>
+            <p class="pp-start-lead">Aim, bounce off the glass and pop groups of three or more matching bubbles. Cut whole clusters loose and watch them fall for big points — every colour has its own symbol, too.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#dff3ec"/><circle cx="52" cy="26" r="14" fill="#ff4d6d"/><circle cx="52" cy="26" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="80" cy="26" r="14" fill="#3aa8ff"/><path d="M80 18l7 13H73z" fill="#fff"/><circle cx="108" cy="26" r="14" fill="#3ddc84"/><path d="M108 18l7 8-7 8-7-8z" fill="#fff"/><circle cx="66" cy="50" r="14" fill="#ffb830"/><rect x="60" y="44" width="12" height="12" fill="#fff"/><circle cx="94" cy="50" r="14" fill="#b46cff"/><path d="M94 42v16M86 50h16" stroke="#fff" stroke-width="4"/><circle cx="80" cy="78" r="9" fill="#ff4d6d"/><rect x="8" y="8" width="56" height="16" rx="8" fill="#161622"/><text x="36" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">GENTLE</text></svg>
+            <h2 class="pp-mode-title">Gentle</h2>
+            <p class="pp-mode-text">Levels with fewer colours, a longer aim guide and a ceiling that creeps down slowly.</p>
+            <button id="btn-gentle" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0c3557"/><circle cx="45" cy="24" r="13" fill="#ff4d6d"/><circle cx="71" cy="24" r="13" fill="#ffb830"/><circle cx="97" cy="24" r="13" fill="#3ddc84"/><circle cx="123" cy="24" r="13" fill="#3aa8ff"/><circle cx="58" cy="46" r="13" fill="#b46cff"/><circle cx="84" cy="46" r="13" fill="#f5f5f5"/><circle cx="110" cy="46" r="13" fill="#ff4d6d"/><path d="M80 76L66 56" stroke="#fff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="80" cy="80" r="9" fill="#3ddc84"/><rect x="8" y="8" width="58" height="16" rx="8" fill="#161622"/><text x="37" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CLASSIC</text></svg>
+            <h2 class="pp-mode-title">Classic</h2>
+            <p class="pp-mode-text">The original levels: clear the board, more colours and a faster ceiling as you climb.</p>
+            <button id="btn-classic" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a4a"/><circle cx="42" cy="22" r="12" fill="#3aa8ff"/><circle cx="66" cy="22" r="12" fill="#ff4d6d"/><circle cx="90" cy="22" r="12" fill="#ffb830"/><circle cx="114" cy="22" r="12" fill="#3ddc84"/><circle cx="54" cy="43" r="12" fill="#f5f5f5"/><circle cx="78" cy="43" r="12" fill="#b46cff"/><circle cx="102" cy="43" r="12" fill="#3aa8ff"/><circle cx="66" cy="64" r="12" fill="#ffb830"/><circle cx="90" cy="64" r="12" fill="#ff4d6d"/><circle cx="80" cy="84" r="7" fill="#3ddc84"/><rect x="8" y="8" width="44" height="16" rx="8" fill="#161622"/><text x="30" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">×1.5</text></svg>
+            <h2 class="pp-mode-title">Endless ×1.5</h2>
+            <p class="pp-mode-text">A new row every few shots, for as long as you last — score and a half again.</p>
+            <button id="btn-endless" class="pp-btn primary" type="button">Play</button>
+          </article>
+        </div>
+        <div id="continue-row" class="hidden">
+          <button id="btn-continue" class="pp-btn" type="button">Continue</button>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-bubbles"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Bubble Shooter</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Aim by moving or dragging, and release or press Space to shoot. Make groups of three or more bubbles of the same colour to pop them. Bubbles left hanging fall for extra points. Tap the small bubble to swap it with the current one. Do not let the bubbles reach the dashed line.", "controls": [{"input": "Drag / Mouse", "action": "Aim the launcher"}, {"input": "Release / Space", "action": "Shoot"}, {"input": "← / →", "action": "Aim with the keyboard"}, {"input": "S / tap next", "action": "Swap with the next bubble"}], "tips": ["Aim for bubbles that hold up big clusters: dropping them scores the most.", "Use the walls to reach gaps behind the front row.", "Swap bubbles when the current colour has nowhere useful to go.", "Watch the dots at the bottom: when they run out, the ceiling moves down."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
