@@ -4,7 +4,9 @@
  * pop, bubbles left hanging fall, combo, levels with a descending
  * ceiling, endless with new rows, swap current/next, dotted aim guide
  * with wall bounces. Everything (art, sound) is generated in code.
- * Revision: common pp-start/pp-panel shell, light/dark theme, three
+ * Rifacimento: zero-bar lagoon HUD (mode top-left, big score top-centre,
+ * red fullscreen top-right also in the menu), menu in the game's own
+ * aqua/bubble colours. Modes:
  * modes (Gentle / Classic levels / Endless x1.5), a symbol on every
  * bubble colour for colour-blind players, landing ghost on the guide,
  * Continue of the saved board, same-frame aim.
@@ -65,7 +67,9 @@
   var ctx = canvas.getContext('2d');
   var $ = function (id) { return document.getElementById(id); };
   var ui = {
-    corner: $('corner'), btnPause: $('btn-pause'), btnSound: $('btn-sound'),
+    corner: $('corner'), btnPause: $('btn-pause'), btnSound: $('btn-sound'), btnFs: $('btn-fullscreen'),
+    hudMode: $('hud-mode'), hudModeName: $('hud-mode-name'), hudModeSub: $('hud-mode-sub'),
+    scoreboard: $('scoreboard'), sbScore: $('sb-score'), sbSub: $('sb-sub'),
     btnSwap: $('btn-swap'), btnSymbols: $('btn-symbols'), sr: $('sr-status'),
     start: $('start'), record: $('record'),
     continueRow: $('continue-row'), btnContinue: $('btn-continue'),
@@ -198,8 +202,8 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var top = W < 560 ? 108 : 58;   // portrait: corner buttons clear the first row
-    var fw = Math.min(W - 16, (H - top - 8) * 0.7, 620);
+    var top = W < 560 ? 164 : (H < 520 ? 92 : 120);   // clear the mode/score/topbar row
+    var fw = Math.min(W - 24, (H - top - 8) * 0.7, 620);
     var d = fw / COLS, r = d / 2, rh = d * 0.866;
     geo = { W: W, H: H, fw: fw, fx: (W - fw) / 2, fy: top, d: d, r: r, rh: rh,
             sx: W / 2, sy: H - Math.max(54, d * 1.55) };
@@ -526,12 +530,36 @@
       ctx.beginPath(); ctx.arc(bx, by, 2 + i % 4, 0, TAU); ctx.stroke();
     }
     var fx = geo.fx, fy = geo.fy, fw = geo.fw, r = geo.r, d = geo.d, sx = geo.sx, sy = geo.sy;
+    // lagoon floor: sand, coral and seaweed outside the glass
+    ctx.fillStyle = dark ? '#8a6f45' : '#ecd9a8';
+    ctx.beginPath();
+    ctx.moveTo(0, H); ctx.lineTo(0, H - 26);
+    for (var wx = 0; wx <= W; wx += 40) ctx.lineTo(wx, H - 26 - Math.sin(wx * 0.02 + 1) * 7);
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    function weed(x, h, col, ph) {
+      ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, H - 18);
+      ctx.quadraticCurveTo(x + Math.sin(t * 1.1 + ph) * 12, H - 18 - h * 0.55,
+                           x + Math.sin(t * 1.1 + ph + 0.7) * 18, H - 18 - h);
+      ctx.stroke();
+    }
+    function coral(x, col) {
+      ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      [[0, 34, -14], [0, 44, 4], [0, 30, 18]].forEach(function (b) {
+        ctx.beginPath(); ctx.moveTo(x, H - 20);
+        ctx.quadraticCurveTo(x + b[2] * 0.4, H - 20 - b[1] * 0.6, x + b[2], H - 20 - b[1]); ctx.stroke();
+      });
+    }
+    if (fx > 56) { weed(30, 92, dark ? '#1d7a5c' : '#2a9d74', 0); weed(52, 64, dark ? '#166b6e' : '#35b5a8', 2); coral(fx - 34, '#ff7a8a'); }
+    if (W - fx - fw > 56) { weed(W - 30, 84, dark ? '#1d7a5c' : '#2a9d74', 1); weed(W - 54, 58, dark ? '#166b6e' : '#35b5a8', 3); coral(fx + fw + 34, '#ffb830'); }
     // glass walls
     ctx.fillStyle = dark ? 'rgba(4,20,36,.45)' : 'rgba(255,255,255,.28)';
-    ctx.fillRect(fx, fy, fw, sy + d - fy);
-    ctx.strokeStyle = dark ? 'rgba(140,220,255,.35)' : 'rgba(20,80,120,.4)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(fx - 1, fy - 1, fw + 2, sy + d - fy);
+    ctx.beginPath(); ctx.roundRect(fx, fy, fw, sy + d - fy, 14); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(140,220,255,.55)' : 'rgba(12,74,115,.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(fx - 1, fy - 1, fw + 2, sy + d - fy, 15); ctx.stroke();
+    ctx.fillStyle = dark ? 'rgba(140,220,255,.18)' : 'rgba(255,255,255,.5)';
+    ctx.fillRect(fx + 8, fy + 10, 5, Math.max(0, sy - fy - 30));
     // danger line + warning triangle when the stack gets close
     var lineY = sy - d * 0.8;
     ctx.save();
@@ -628,9 +656,9 @@
     if (shot) bubble(shot.x, shot.y, r, shot.c);
     else if (state !== 'over') bubble(sx, sy, r, cur);
     // next bubble (tap to swap)
-    var nx = sx + d * 2.2, ny = sy + d * 0.45;
+    var nx = sx + d * 2.2, ny = sy + d * 0.3;
     bubble(nx, ny, r * 0.75, nxt);
-    text('next', nx, ny + r * 1.3, 10.5, dark ? 'rgba(255,255,255,.65)' : 'rgba(10,50,80,.7)', 'center', 700);
+    text('next', nx, ny + r * 1.15, 10.5, dark ? 'rgba(255,255,255,.65)' : 'rgba(10,50,80,.7)', 'center', 700);
     // shots left before the ceiling/row moves
     var every = modeConf().every(level);
     for (var k2 = 0; k2 < every; k2++) {
@@ -646,15 +674,22 @@
       ctx.restore();
     });
     ctx.restore();
-    // HUD
-    if (state !== 'menu') {
-      var ink = dark ? '#fff' : '#0a3a5c';
-      var dim = dark ? 'rgba(255,255,255,.72)' : 'rgba(10,58,92,.75)';
-      text(String(score), 14, 24, 24, ink, 'left', 900);
-      text((modeConf().kind === 'levels' ? 'Level ' + level : 'Endless') +
-           ' · ' + modeConf().label + ' · best ' + bests[mode], 14, 45, 11.5, dim, 'left', 650);
-      if (combo > 1) text('combo x' + combo, 14, 63, 12, '#ffb830', 'left', 800);
-    }
+    syncHud();
+  }
+  var hudKey = '';
+  function syncHud() {
+    var inGame = state !== 'menu';
+    show(ui.hudMode, inGame); show(ui.scoreboard, inGame);
+    ui.corner.classList.toggle('in-game', inGame);
+    if (!inGame) { hudKey = ''; return; }
+    var key = mode + '|' + level + '|' + score + '|' + combo + '|' + bests[mode];
+    if (key === hudKey) return;
+    hudKey = key;
+    ui.hudModeName.textContent = modeConf().label + (mode === 'endless' ? ' ×1.5' : '');
+    ui.hudModeSub.textContent = (modeConf().kind === 'levels' ? 'Level ' + level : 'New row every 6 shots') +
+      (combo > 1 ? ' · combo ×' + combo : '');
+    ui.sbScore.textContent = score;
+    ui.sbSub.textContent = 'Best ' + bests[mode];
   }
 
   /* UI / state transitions */
@@ -668,7 +703,7 @@
   function refreshStart() {
     ui.record.textContent =
       'Best — Gentle ' + bests.gentle + ' · Classic ' + bests.classic + ' · Endless ' + bests.endless +
-      ' · Drag to aim, release to shoot, S swaps, L symbols.';
+      '.';
     var run = loadRun();
     show(ui.continueRow, !!run);
     if (run) ui.btnContinue.textContent =
@@ -683,7 +718,6 @@
     menuBoard();
     show(ui.start, true);
     show(ui.overlay, false);
-    show(ui.corner, false);
     refreshStart();
   }
   function startGame(m, resume) {
@@ -696,7 +730,6 @@
     state = 'play';
     show(ui.start, false);
     show(ui.overlay, false);
-    show(ui.corner, true);
     refreshCorner();
     announce(modeConf().label + (modeConf().kind === 'levels' ? ' level ' + level : '') +
              '. Shooting ' + NAMES[cur] + ', next ' + NAMES[nxt] + '.');
@@ -806,6 +839,29 @@
     refreshCorner();
     Snd.click();
   });
+  // fullscreen: red button in the game, also in the menu; hidden when
+  // unsupported (iPhone Safari) or refused (iframe without allowfullscreen)
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { ui.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) ui.btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  tapButton(ui.btnFs, function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { ui.btnFs.classList.add('hidden'); });
+    } catch (err) { ui.btnFs.classList.add('hidden'); }
+  });
   refreshCorner();
 
   /* Input: aim in the same frame as the pointer, mouse and finger. */
@@ -821,7 +877,7 @@
     Snd.init();
     if (state !== 'play') return;
     e.preventDefault();
-    if (Math.hypot(e.clientX - (geo.sx + geo.d * 2.2), e.clientY - (geo.sy + geo.d * 0.45)) < geo.d) {
+    if (Math.hypot(e.clientX - (geo.sx + geo.d * 2.2), e.clientY - (geo.sy + geo.d * 0.3)) < geo.d) {
       swapNext();
       return;
     }
@@ -866,6 +922,7 @@
       else if (state === 'menu' || state === 'over') startGame(mode);
       else if (state === 'paused') resumeGame();
     } else if (k === 'p' || k === 'P' || k === 'Escape') {
+      if (k === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
       if (state === 'play') pauseGame();
       else if (state === 'paused') resumeGame();
     }

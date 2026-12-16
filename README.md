@@ -6,7 +6,7 @@ Aim, bounce and pop groups of three or more bubbles, then drop whole clusters fo
 
 ## How to play
 
-Aim by moving or dragging, and release or press Space to shoot. Make groups of three or more bubbles of the same colour to pop them. Bubbles left hanging fall for extra points. Tap the small bubble, press S or use the Swap button to swap it with the current one. Do not let the bubbles reach the dashed line.
+Aim by moving or dragging, and release or press Space to shoot. Make groups of three or more bubbles of the same colour to pop them. Bubbles left hanging fall for extra points. Tap the small bubble, press S or use the Swap button to swap it with the current one. The mode is top-left, your score big at the top, and the red button top-right is fullscreen. Do not let the bubbles reach the dashed line.
 
 | Input | Action |
 |---|---|
@@ -15,7 +15,8 @@ Aim by moving or dragging, and release or press Space to shoot. Make groups of t
 | ← / → | Aim with the keyboard |
 | S / tap next | Swap with the next bubble |
 | L | Toggle bubble symbols |
-| Esc / P | Pause |
+| Red button | Fullscreen on / off |
+| Esc / P | Pause (Esc leaves fullscreen first) |
 
 ## Run it locally
 
