@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Bubble Shooter",
+  "seoTitle": "Bubble Shooter: Free Online Bubble Pop Puzzle",
   "description": "Aim, bounce and pop groups of three or more bubbles, then drop whole clusters for big points. Free Bubble Shooter in your browser.",
   "about": "Bubble Shooter is the classic aim-and-pop puzzle, set in a calm underwater world. Coloured bubbles hang from the top of the screen, and at the bottom a launcher holds the next bubble to shoot. Fire it so that it lands next to bubbles of the same colour: three or more touching bubbles of one colour pop together. Every colour also carries its own symbol (ring, triangle, diamond, square, cross, crescent), so colour is never the only clue.\n\nThe real points come from cutting clusters loose. Any bubble that is no longer connected to the top, directly or through other bubbles, falls away and scores a bonus, so popping a small group at the right spot can bring down half of the board. Bank shots off the side walls let you reach bubbles hidden behind others, and a dotted guide with a landing ghost shows where your shot will stick.\n\nGentle mode plays levels with fewer colours, a longer guide and a ceiling that creeps down slowly. Classic is the original levels game, with more colours and a faster ceiling as you climb. Endless mode adds a new row of bubbles every few shots and scores one and a half times. You can swap the current bubble with the next one at any time, and your board is saved so you can continue later.",
-  "howToPlay": "Aim by moving or dragging, and release or press Space to shoot. Make groups of three or more bubbles of the same colour to pop them. Bubbles left hanging fall for extra points. Tap the small bubble, press S or use the Swap button to swap it with the current one. The mode is top-left, your score big at the top, and the red button top-right is fullscreen. Do not let the bubbles reach the dashed line.",
+  "howToPlay": "In Bubble Shooter your goal is to pop the coloured bubbles before they reach the dashed line. Aim by dragging, moving the mouse or using the arrow keys, then release or press Space to shoot. Groups of three or more touching bubbles of the same colour pop. Bank shots off the side walls to reach hidden spots. Tap the small bubble, press S or use Swap to exchange the current bubble with the next one.\n\nEach popped bubble scores 10 points. Bubbles no longer connected to the top fall and score 20 or more each, and consecutive pops build a combo. Gentle mode has fewer colours, a longer aiming guide and a slow ceiling. Classic has more colours and a faster ceiling as you climb. Endless mode adds a new row every few shots and scores one and a half times.",
   "controls": [
     {
       "input": "Drag / Mouse",
@@ -42,6 +43,10 @@
     "The dashed ghost shows where your bubble will stick; a gold ring means it will pop."
   ],
   "faq": [
+    {
+      "question": "How do you play Bubble Shooter?",
+      "answer": "Shoot bubbles from the launcher so they join others of the same colour. Three or more pop together, and anything left hanging falls. Keep the bubbles from reaching the dashed line."
+    },
     {
       "question": "Is Bubble Shooter free to play?",
       "answer": "Yes. Bubble Shooter is free and runs in your browser with no download or account."
